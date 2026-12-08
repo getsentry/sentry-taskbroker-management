@@ -91,12 +91,15 @@ def test_remove_leaves_the_other_rules_alone() -> None:
     assert plan[0]["new_text"] == 'drop_task_killswitch: ["a.b", "c.d"]\ndemoted_namespaces:\n'
 
 
-def test_remove_that_matches_no_pool_at_all_fails() -> None:
-    # The failure worth being loud about: it looks exactly like a successful
-    # removal, and the operator walks away believing the task is running again.
-    with pytest.raises(SystemExit) as e:
-        _plan([_bare_entry("default"), _bare_entry("long")], "remove", "sentry.tasks.unmerge")
-    assert "nothing to remove" in str(e.value)
+def test_remove_that_matches_no_pool_at_all_changes_nothing_and_says_so(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Not an error here. A re-run after a live remove whose ops PR never merged
+    # looks the same, so the caller, which can also read the repo, decides.
+    plan = _plan([_bare_entry("default"), _bare_entry("long")], "remove", "sentry.tasks.unmerge")
+    assert all(not item["changed"] for item in plan)
+    assert _changed_flag() == "false"
+    assert "no selected pool holds a rule equal to sentry.tasks.unmerge" in capsys.readouterr().out
 
 
 def test_remove_across_pools_only_needs_one_pool_to_match() -> None:

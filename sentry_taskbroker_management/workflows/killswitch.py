@@ -372,14 +372,6 @@ def plan_change(killswitches_json: str, action: str, rule_json: str) -> None:
                 print(f"    {line}")
         print("")
 
-    if action == "remove" and not changed_pools:
-        # A remove that matches nothing is the failure worth being loud about
-        raise SystemExit(
-            f"no selected pool holds a rule equal to {rule}, so there is nothing to "
-            "remove. A removal matches the task name exactly, so check the spelling "
-            "against an `action: list` run."
-        )
-
     with open("/tmp/plan.json", "w") as f:
         json.dump(plan, f, default=str)
     with open("/tmp/changed.txt", "w") as f:
@@ -401,6 +393,15 @@ def plan_change(killswitches_json: str, action: str, rule_json: str) -> None:
             "No pool would change, so there is nothing to approve and nothing to apply. "
             "For an add, that means every selected pool already holds this rule."
         )
+        if action == "remove":
+            # Not an error here: a re-run after a live remove whose ops PR never merged
+            # lands in this state too. The caller decides, since only it can also read
+            # what the repo still holds.
+            print(
+                f"For a remove, no selected pool holds a rule equal to {rule} live. A "
+                "removal matches the task name exactly, so check the spelling against "
+                "an `action: list` run."
+            )
 
 
 def apply_change(plan_json: str, namespace: str) -> None:
