@@ -38,7 +38,7 @@ repos:
     hooks:
       - id: mypy
         name: mypy
-        entry: mypy
+        entry: uv run --locked mypy
         files: ^(sentry_taskbroker_management|tests)/.*\.py$
         types: [python]
         language: system
