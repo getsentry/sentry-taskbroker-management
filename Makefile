@@ -13,7 +13,7 @@ install-dev:
 
 install-ci:
 	which uv || (curl -LsSf https://astral.sh/uv/0.13.7/install.sh | sh)
-	uv sync --group dev
+	uv sync --locked --group dev
 
 tests:
 	pytest -vv tests
