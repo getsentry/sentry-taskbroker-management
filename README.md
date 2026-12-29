@@ -3,6 +3,8 @@ Libraries for managing Taskbroker.
 
 
 ### Usage
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
 - `make install-dev` to install the development environment
 - `make tests` to run the unit tests
 - `make typecheck` to run Python type checking

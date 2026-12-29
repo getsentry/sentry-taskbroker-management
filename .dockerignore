@@ -60,6 +60,5 @@ htmlcov/
 *.temp
 
 # Project-specific (mounted at runtime, not needed in image)
-devenv/
 tests/
 .pre-commit-config.yaml
